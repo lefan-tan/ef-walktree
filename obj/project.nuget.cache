@@ -1,0 +1,31 @@
+{
+  "version": 2,
+  "dgSpecHash": "bLs3qmah3IQ=",
+  "success": true,
+  "projectFilePath": "/Users/lefan/Documents/Code/ef-walk-tree/ef-walk-tree.csproj",
+  "expectedPackageFiles": [
+    "/Users/lefan/.nuget/packages/microsoft.applicationinsights/2.23.0/microsoft.applicationinsights.2.23.0.nupkg.sha512",
+    "/Users/lefan/.nuget/packages/microsoft.bcl.asyncinterfaces/6.0.0/microsoft.bcl.asyncinterfaces.6.0.0.nupkg.sha512",
+    "/Users/lefan/.nuget/packages/microsoft.netcore.platforms/5.0.0/microsoft.netcore.platforms.5.0.0.nupkg.sha512",
+    "/Users/lefan/.nuget/packages/microsoft.testing.extensions.telemetry/2.0.2/microsoft.testing.extensions.telemetry.2.0.2.nupkg.sha512",
+    "/Users/lefan/.nuget/packages/microsoft.testing.extensions.trxreport.abstractions/2.0.2/microsoft.testing.extensions.trxreport.abstractions.2.0.2.nupkg.sha512",
+    "/Users/lefan/.nuget/packages/microsoft.testing.platform/2.0.2/microsoft.testing.platform.2.0.2.nupkg.sha512",
+    "/Users/lefan/.nuget/packages/microsoft.testing.platform.msbuild/2.0.2/microsoft.testing.platform.msbuild.2.0.2.nupkg.sha512",
+    "/Users/lefan/.nuget/packages/microsoft.win32.registry/5.0.0/microsoft.win32.registry.5.0.0.nupkg.sha512",
+    "/Users/lefan/.nuget/packages/system.diagnostics.diagnosticsource/5.0.0/system.diagnostics.diagnosticsource.5.0.0.nupkg.sha512",
+    "/Users/lefan/.nuget/packages/system.security.accesscontrol/5.0.0/system.security.accesscontrol.5.0.0.nupkg.sha512",
+    "/Users/lefan/.nuget/packages/system.security.principal.windows/5.0.0/system.security.principal.windows.5.0.0.nupkg.sha512",
+    "/Users/lefan/.nuget/packages/xunit.analyzers/1.27.0/xunit.analyzers.1.27.0.nupkg.sha512",
+    "/Users/lefan/.nuget/packages/xunit.v3.assert/3.2.2/xunit.v3.assert.3.2.2.nupkg.sha512",
+    "/Users/lefan/.nuget/packages/xunit.v3.common/3.2.2/xunit.v3.common.3.2.2.nupkg.sha512",
+    "/Users/lefan/.nuget/packages/xunit.v3.core.mtp-v2/3.2.2/xunit.v3.core.mtp-v2.3.2.2.nupkg.sha512",
+    "/Users/lefan/.nuget/packages/xunit.v3.extensibility.core/3.2.2/xunit.v3.extensibility.core.3.2.2.nupkg.sha512",
+    "/Users/lefan/.nuget/packages/xunit.v3.mtp-v2/3.2.2/xunit.v3.mtp-v2.3.2.2.nupkg.sha512",
+    "/Users/lefan/.nuget/packages/xunit.v3.runner.common/3.2.2/xunit.v3.runner.common.3.2.2.nupkg.sha512",
+    "/Users/lefan/.nuget/packages/xunit.v3.runner.inproc.console/3.2.2/xunit.v3.runner.inproc.console.3.2.2.nupkg.sha512",
+    "/Users/lefan/.nuget/packages/microsoft.netcore.app.ref/8.0.22/microsoft.netcore.app.ref.8.0.22.nupkg.sha512",
+    "/Users/lefan/.nuget/packages/microsoft.aspnetcore.app.ref/8.0.22/microsoft.aspnetcore.app.ref.8.0.22.nupkg.sha512",
+    "/Users/lefan/.nuget/packages/microsoft.netcore.app.host.osx-arm64/8.0.22/microsoft.netcore.app.host.osx-arm64.8.0.22.nupkg.sha512"
+  ],
+  "logs": []
+}
