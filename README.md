@@ -10,7 +10,7 @@ The `EntityDeletionService` uses EF Core's `IModel` to introspect entity relatio
 
 2. **Topological Sort**: Uses Kahn's algorithm to determine the correct deletion order - leaf nodes (entities with no dependents) are deleted first, working up to the root
 
-3. **Smart ID Collection**: For entities without `IHasTeamId` (like `User`), the service collects IDs from referencing entities via FK properties, enabling deletion of indirectly related data
+3. **ID Collection**: For entities without `IHasTeamId` (like `User`), the service collects IDs from referencing entities via FK properties, enabling deletion of indirectly related data
 
 4. **Pre-Delete Handlers**: Before deleting entities, invokes `IPreDeleteHandler<TEntity>` implementations to clean up external resources (S3, files, APIs, etc.)
 
