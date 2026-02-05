@@ -1,28 +1,3 @@
----
-name: EF Core PostgreSQL Setup
-overview: Set up EF Core with PostgreSQL via Docker Compose, creating a SAAS-style entity model with Users, Teams, Workspaces, Projects, and Tasks with proper FK relationships.
-todos:
-  - id: docker-compose
-    content: Create docker-compose.yml with PostgreSQL 16 container
-    status: pending
-  - id: update-csproj
-    content: Add EF Core and Npgsql packages to ef-walk-tree.csproj
-    status: pending
-  - id: create-entities
-    content: "Create entity models: User, Team, TeamMember, Workspace, Project, TaskItem"
-    status: pending
-  - id: create-dbcontext
-    content: Create AppDbContext with DbSets and relationship configuration
-    status: pending
-  - id: add-config
-    content: Add appsettings.json with PostgreSQL connection string
-    status: pending
-  - id: create-program
-    content: Create Program.cs with basic setup to test DbContext
-    status: pending
-isProject: false
----
-
 # EF Core PostgreSQL SAAS Setup
 
 ## Entity Relationship Diagram
@@ -84,8 +59,6 @@ erDiagram
     }
 ```
 
-
-
 ## 1. Docker Compose for PostgreSQL
 
 Create `docker-compose.yml` at project root:
@@ -119,16 +92,21 @@ Modify [ef-walk-tree.csproj](ef-walk-tree.csproj) to add EF Core packages:
 
 Create a `Models/` directory with the following entities:
 
-
 | File                   | Purpose                                                |
-| ---------------------- | ------------------------------------------------------ |
-| `Models/User.cs`       | User entity with Id, Email, Name, CreatedAt            |
-| `Models/Team.cs`       | Team entity with navigation to TeamMembers, Workspaces |
-| `Models/TeamMember.cs` | Junction table linking User and Team                   |
-| `Models/Workspace.cs`  | Workspace belonging to Team, created by User           |
-| `Models/Project.cs`    | Project belonging to Workspace, created by User        |
-| `Models/Task.cs`       | Task belonging to Project, created by User             |
 
+| ---------------------- | ------------------------------------------------------ |
+
+| `Models/User.cs`       | User entity with Id, Email, Name, CreatedAt            |
+
+| `Models/Team.cs`       | Team entity with navigation to TeamMembers, Workspaces |
+
+| `Models/TeamMember.cs` | Junction table linking User and Team                   |
+
+| `Models/Workspace.cs`  | Workspace belonging to Team, created by User           |
+
+| `Models/Project.cs`    | Project belonging to Workspace, created by User        |
+
+| `Models/Task.cs`       | Task belonging to Project, created by User             |
 
 ## 4. Create DbContext
 
@@ -155,4 +133,3 @@ Create `appsettings.json` with connection string:
 - **GUIDs for PKs**: Using `Guid` for primary keys (standard for distributed SAAS apps)
 - **Delete Behavior**: `Restrict` on CreatedByUserId FKs to prevent cascade delete conflicts; `Cascade` on ownership relationships (Team->Workspace->Project->Task)
 - **Naming**: Using `TaskItem` instead of `Task` to avoid collision with `System.Threading.Tasks.Task`
-
