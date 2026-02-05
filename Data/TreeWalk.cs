@@ -184,27 +184,22 @@ public class EntityDeletionService : IEntityDeletionService
         // So we track "dependents count" - entities with 0 dependents are deleted first
         var dependentCounts = graph.ToDictionary(kvp => kvp.Key, kvp => kvp.Value.Count);
 
-        // Queue starts with entities that have no dependents (leaf nodes)
-        var queue = new Queue<IEntityType>(
-            dependentCounts.Where(kvp => kvp.Value == 0).Select(kvp => kvp.Key)
-        );
+        // Start with entities that have no dependents
+        var queue = new Queue<IEntityType>(graph.Keys.Where(e => dependentCounts[e] == 0));
 
         while (queue.Count > 0)
         {
             var current = queue.Dequeue();
             result.Add(current);
 
-            // For each entity that current depends on (current has FK to them),
-            // decrement their dependent count since current is now "deleted"
             foreach (var (entity, dependents) in graph)
             {
+                // Find all entities that depend on the current entity
                 if (dependents.Contains(current))
                 {
                     dependentCounts[entity]--;
                     if (dependentCounts[entity] == 0)
-                    {
                         queue.Enqueue(entity);
-                    }
                 }
             }
         }

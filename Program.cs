@@ -29,7 +29,7 @@ Command deleteTeamCommand = new("delete-team", "Delete a team and all its data")
 
 var teamIdOption = new Option<Guid>("--team-id");
 teamIdOption.Description = "The ID of the team to delete";
-teamIdOption.Required = true;
+
 deleteTeamCommand.Options.Add(teamIdOption);
 
 var rootCommand = new RootCommand { };
