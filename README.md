@@ -12,6 +12,77 @@ The `EntityDeletionService` uses EF Core's `IModel` to introspect entity relatio
 
 3. **Smart ID Collection**: For entities without `IHasTeamId` (like `User`), the service collects IDs from referencing entities via FK properties, enabling deletion of indirectly related data
 
+4. **Pre-Delete Handlers**: Before deleting entities, invokes `IPreDeleteHandler<TEntity>` implementations to clean up external resources (S3, files, APIs, etc.)
+
+### Flow Diagram
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│                         DeleteTeamAsync(teamId)                         │
+└─────────────────────────────────┬───────────────────────────────────────┘
+                                  │
+                                  ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                      1. BUILD DEPENDENCY GRAPH                          │
+│  ┌────────────────────────────────────────────────────────────────────┐ │
+│  │  Walk IModel metadata:                                             │ │
+│  │    • GetReferencingForeignKeys() → find entities that depend on A  │ │
+│  │    • GetForeignKeys() → find entities that A depends on            │ │
+│  │                                                                    │ │
+│  │  Result: graph[A] = set of entities that must be deleted before A  │ │
+│  └────────────────────────────────────────────────────────────────────┘ │
+└─────────────────────────────────┬───────────────────────────────────────┘
+                                  │
+                                  ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                   2. TOPOLOGICAL SORT (Kahn's Algorithm)                │
+│  ┌────────────────────────────────────────────────────────────────────┐ │
+│  │  Order entities for deletion:                                      │ │
+│  │    • Start with leaf nodes (0 dependents)                          │ │
+│  │    • Work up to root nodes                                         │ │
+│  │                                                                    │ │
+│  │  Result: [Calendar, Form, Task, TeamMember, PhoneAgent, ...]       │ │
+│  └────────────────────────────────────────────────────────────────────┘ │
+└─────────────────────────────────┬───────────────────────────────────────┘
+                                  │
+                                  ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                    3. DELETE IN ORDER (for each entity type)            │
+│  ┌────────────────────────────────────────────────────────────────────┐ │
+│  │                                                                    │ │
+│  │    ┌─────────────────────────────────────────────────────────┐     │ │
+│  │    │  Query entities to delete:                              │     │ │
+│  │    │    • IHasTeamId? → WHERE TeamId = @teamId               │     │ │
+│  │    │    • Otherwise   → WHERE Id IN @collectedIds            │     │ │
+│  │    └──────────────────────────┬──────────────────────────────┘     │ │
+│  │                               │                                    │ │
+│  │                               ▼                                    │ │
+│  │    ┌─────────────────────────────────────────────────────────┐     │ │
+│  │    │  Collect FK IDs for non-IHasTeamId entities             │     │ │
+│  │    │    • e.g., TeamMember.UserId → collect for User         │     │ │
+│  │    └──────────────────────────┬──────────────────────────────┘     │ │
+│  │                               │                                    │ │
+│  │                               ▼                                    │ │
+│  │    ┌─────────────────────────────────────────────────────────┐     │ │
+│  │    │  IPreDeleteHandler<TEntity>.HandleAsync()               │     │ │
+│  │    │    • Clean up S3 objects, files, external APIs, etc.    │     │ │
+│  │    │    • Runs BEFORE database deletion                      │     │ │
+│  │    └──────────────────────────┬──────────────────────────────┘     │ │
+│  │                               │                                    │ │
+│  │                               ▼                                    │ │
+│  │    ┌─────────────────────────────────────────────────────────┐     │ │
+│  │    │  context.RemoveRange(entities)                          │     │ │
+│  │    └─────────────────────────────────────────────────────────┘     │ │
+│  │                                                                    │ │
+│  └────────────────────────────────────────────────────────────────────┘ │
+└─────────────────────────────────┬───────────────────────────────────────┘
+                                  │
+                                  ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                         4. SaveChangesAsync()                           │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
 ### Entity Model
 
 ```
@@ -88,15 +159,9 @@ docker compose down
 | `dotnet run -- delete-team` | Delete the first team (with confirmation) |
 | `dotnet run -- delete-team --team-id <guid>` | Delete a specific team and all its data |
 
-## Tech Stack
-
-- .NET 10.0
-- EF Core 8.0 with PostgreSQL
-- System.CommandLine for CLI
-- Spectre.Console for terminal output
-- xUnit v3 for testing
-
 ## Useful Database Commands
+
+This helps with inspecting your database state
 
 ```bash
 # Connect to the database

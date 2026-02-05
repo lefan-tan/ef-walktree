@@ -1,6 +1,7 @@
 using System.CommandLine;
 using ef_walk_tree;
 using ef_walk_tree.Data;
+using ef_walk_tree.Features;
 using ef_walk_tree.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -19,6 +20,11 @@ var connectionString = config.GetConnectionString("DefaultConnection");
 var services = new ServiceCollection();
 services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
 services.AddScoped<IEntityDeletionService, EntityDeletionService>();
+
+services.AddScoped<PhoneAgentModule>();
+services.AddScoped<ProjectManagementModule>();
+
+services.AddPreDeleteHandlers(); // Auto-discovers and registers IPreDeleteHandler<T> implementations
 
 var serviceProvider = services.BuildServiceProvider();
 
@@ -75,17 +81,6 @@ deleteTeamCommand.SetAction(
             }
 
             teamId = defaultTeam.Id;
-        }
-
-        // Confirm deletion
-        var confirm = AnsiConsole.Confirm(
-            $"[yellow]Are you sure you want to delete team {teamId} and ALL its data?[/]",
-            false
-        );
-        if (!confirm)
-        {
-            AnsiConsole.MarkupLine("[grey]Deletion cancelled.[/]");
-            return;
         }
 
         await deletionService.DeleteTeamAsync(teamId);

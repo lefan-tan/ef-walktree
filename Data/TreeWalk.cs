@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.Extensions.DependencyInjection;
 using Spectre.Console;
 
 namespace ef_walk_tree.Data;
@@ -7,31 +8,15 @@ namespace ef_walk_tree.Data;
 using ef_walk_tree.Models;
 using Task = System.Threading.Tasks.Task;
 
-public interface IEntityDeletionService
-{
-    /// <summary>
-    /// Builds a dependency graph starting from the root entity type.
-    /// </summary>
-    Dictionary<IEntityType, HashSet<IEntityType>> BuildDependencyGraph(IEntityType root);
-
-    /// <summary>
-    /// Deletes a team and all its dependent entities in the correct order.
-    /// </summary>
-    Task DeleteTeamAsync(Guid teamId);
-
-    /// <summary>
-    /// Prints the dependency graph for visualization.
-    /// </summary>
-    void PrintDependencyGraph(Type startingEntityType);
-}
-
 public class EntityDeletionService : IEntityDeletionService
 {
     private readonly AppDbContext _context;
+    private readonly IServiceProvider _serviceProvider;
 
-    public EntityDeletionService(AppDbContext context)
+    public EntityDeletionService(AppDbContext context, IServiceProvider serviceProvider)
     {
         _context = context;
+        _serviceProvider = serviceProvider;
     }
 
     public void PrintDependencyGraph(Type startingEntityType)
@@ -264,8 +249,6 @@ public class EntityDeletionService : IEntityDeletionService
         }
         else
         {
-            Console.WriteLine($"Collecting referenced ids for {entityType.ClrType.Name}");
-
             // Non-IHasTeamId entity (e.g., User): use collected IDs from referencing entities
             if (!collectedIds.TryGetValue(entityType, out var ids) || ids.Count == 0)
                 return;
@@ -277,9 +260,35 @@ public class EntityDeletionService : IEntityDeletionService
 
         if (entities.Count > 0)
         {
+            // Invoke pre-delete handler if one is registered
+            await InvokePreDeleteHandlerAsync(clrType, teamId, entities);
+
             AnsiConsole.MarkupLine($"  Deleting {entities.Count} {clrType.Name}(s)...");
             _context.RemoveRange(entities);
         }
+    }
+
+    /// <summary>
+    /// Invokes the pre-delete handler for the given entity type if one is registered.
+    /// Handlers can perform external cleanup (S3, files, APIs) before entities are deleted.
+    /// </summary>
+    private async Task InvokePreDeleteHandlerAsync(Type clrType, Guid teamId, List<IHasId> entities)
+    {
+        var handlerType = typeof(IPreDeleteHandler<>).MakeGenericType(clrType);
+        var handler = _serviceProvider.GetService(handlerType);
+
+        if (handler == null)
+            return;
+
+        var method = handlerType.GetMethod(nameof(IPreDeleteHandler<object>.HandleAsync))!;
+
+        // Cast entities to the correct type for the handler
+        var castMethod = typeof(Enumerable)
+            .GetMethod(nameof(Enumerable.Cast))!
+            .MakeGenericMethod(clrType);
+        var typedEntities = castMethod.Invoke(null, [entities]);
+
+        await (Task)method.Invoke(handler, [teamId, typedEntities, CancellationToken.None])!;
     }
 
     /// <summary>
@@ -405,4 +414,22 @@ public static class TreeWalker
 
         return graph;
     }
+}
+
+public interface IEntityDeletionService
+{
+    /// <summary>
+    /// Builds a dependency graph starting from the root entity type.
+    /// </summary>
+    Dictionary<IEntityType, HashSet<IEntityType>> BuildDependencyGraph(IEntityType root);
+
+    /// <summary>
+    /// Deletes a team and all its dependent entities in the correct order.
+    /// </summary>
+    Task DeleteTeamAsync(Guid teamId);
+
+    /// <summary>
+    /// Prints the dependency graph for visualization.
+    /// </summary>
+    void PrintDependencyGraph(Type startingEntityType);
 }
